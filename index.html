@@ -345,6 +345,8 @@ section.work{--sc:var(--c);--st:var(--t)}
 .gw i,.gw b{position:absolute;inset:0 -50px;background-color:var(--c);background-image:var(--img);background-size:cover;
   background-position:var(--pos,50% 40%);background-blend-mode:multiply;opacity:var(--wall)}
 .hero .gw{bottom:-170px}
+/* scan lines over every section wall, the same lines as on the floor behind the TV */
+.gw::after{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 5px)}
 /* the glitch: now and then a strip of the wall slips sideways */
 .gw b{opacity:0}
 .gw.zap b{opacity:calc(var(--wall)*2.8);animation:zap .5s steps(1) both}
