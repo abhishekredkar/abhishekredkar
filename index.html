@@ -523,6 +523,13 @@ section.work{--sc:var(--c);--st:var(--t)}
 .cards.crow li{flex:0 0 clamp(250px,29vw,400px);width:auto}
 .anim .cards.crow li,.cards.crow li{opacity:1;translate:0 0;transition:none}
 @media (max-width:620px){.cards.crow li{flex-basis:min(74vw,330px)}}
+/* ROW BUTTONS (DA and AD): a left and a right button on each row, to move the row by hand */
+.crowwrap{position:relative;min-width:0}
+.crowwrap .rowbtn{position:absolute;z-index:6;top:calc(50% - 8px);translate:0 -50%;display:grid;place-items:center;width:52px;height:52px;padding:0;font-size:1.2rem;line-height:1;background:rgba(17,17,18,.78);border-color:#F3EFE7;color:#F3EFE7;box-shadow:3px 4px 0 #000}
+.crowwrap .rowbtn.prev{left:-6px}
+.crowwrap .rowbtn.next{right:-6px}
+.crowwrap .rowbtn:hover,.crowwrap .rowbtn:focus-visible{background:#FFC62B;color:#111;border-color:#111}
+@media (max-width:620px){.crowwrap .rowbtn{width:42px;height:42px;font-size:1.05rem}.crowwrap .rowbtn.prev{left:-4px}.crowwrap .rowbtn.next{right:-4px}}
 /* CUTOUTS. One piece of the novel cut out with scissors and stuck in front. */
 .stk{position:absolute;z-index:3;height:auto;pointer-events:none;filter:drop-shadow(7px 9px 0 rgba(0,0,0,.6))}
 .stk.fall{right:clamp(4px,2.4vw,44px);top:clamp(-6px,1vw,16px);width:clamp(74px,12.5vw,184px);transform:rotate(9deg)}
@@ -1263,12 +1270,26 @@ live.forEach(sec => {
       const its = sec.items.slice(r * per, (r + 1) * per); if (!its.length) continue;
       const ul = el("ul", "cards crow"); ul.tabIndex = 0; ul.setAttribute("aria-label", sec.title + ", row " + (r + 1) + ", scroll sideways");
       const add = (item, twin) => { const li = el("li"); li.dataset.key = item.group || ""; li.appendChild(card(item)); if (twin){ li.setAttribute("aria-hidden", "true"); li.querySelectorAll("a,button").forEach(x => { x.tabIndex = -1; }); } ul.appendChild(li); return li; };
-      const firsts = its.map(i => add(i, false)); box.appendChild(ul);
+      const firsts = its.map(i => add(i, false));
+      /* left and right buttons on the row: each press moves the row by a card or two */
+      const rw = el("div", "crowwrap"), prev = el("button", "btn rowbtn prev", "\u2190"), next = el("button", "btn rowbtn next", "\u2192");
+      prev.type = next.type = "button"; prev.setAttribute("aria-label", sec.title + ", row " + (r + 1) + ", scroll left"); next.setAttribute("aria-label", sec.title + ", row " + (r + 1) + ", scroll right");
+      let loopW = () => 0, pause = () => {};
+      const slide = (d) => {
+        const one = firsts.length > 1 ? firsts[1].offsetLeft - firsts[0].offsetLeft : ul.clientWidth * .8;
+        const step = one * Math.max(1, Math.floor(ul.clientWidth / one) - 1), w = loopW(), max = ul.scrollWidth - ul.clientWidth;
+        /* the row is a loop: if there is not enough room left on this side, jump one whole copy over first (it looks the same) */
+        if (w > 0){ if (d < 0 && ul.scrollLeft - step < 0) ul.scrollLeft += w; else if (d > 0 && ul.scrollLeft + step > max) ul.scrollLeft -= w; }
+        pause(); ul.scrollBy({ left: d * step, behavior: still ? "auto" : "smooth" });
+      };
+      prev.addEventListener("click", () => slide(-1)); next.addEventListener("click", () => slide(1));
+      rw.append(ul, prev, next); box.appendChild(rw);
       if (still) continue;
       its.forEach(i => add(i, true)); its.forEach(i => add(i, true));
       const second = ul.children[firsts.length], way = r % 2 ? -1 : 1;
       let pos = 0, last = 0, wasHeld = true, until = 0, seen = false, over = false, down = false;
       const hold = (ms) => { until = Math.max(until, performance.now() + ms); };
+      loopW = () => second.offsetLeft - firsts[0].offsetLeft; pause = () => hold(1800);
       ul.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") over = true; });
       ul.addEventListener("pointerleave", () => { over = false; });
       ul.addEventListener("touchstart", () => { down = true; }, { passive: true });
