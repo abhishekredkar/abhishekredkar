@@ -24,8 +24,8 @@
 .card .shot .house img{position:static;inset:auto;display:block;width:auto;height:clamp(30px,2.9vw,40px);max-width:90px;object-fit:contain;z-index:auto}   /* the height here is the size of the production-house logo */
 .card.hh .out{top:auto;bottom:30px}   /* a card with a house logo: the Open / Read button moves down out of its way */
 /* storyboards: the brand's logo at the top right of the board, same spot as the production-house logo on a film card.
-   No background behind it: a hard dark shadow keeps the white logos readable on the light boards. */
-.board .frame .house{position:absolute;z-index:2;top:16px;right:14px;display:block;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.8))}
+   No background and no shadow behind it. */
+.board .frame .house{position:absolute;z-index:2;top:16px;right:14px;display:block}
 .board .frame .house img{display:block;width:auto;height:clamp(18px,1.8vw,25px);max-width:90px;aspect-ratio:auto;object-fit:contain}   /* the height here is the size of the brand logo on a board */
 .board .frame .house.sq img{height:clamp(30px,2.9vw,40px)}   /* square-ish logos get more height */
 </style>
@@ -921,7 +921,7 @@ const SITE = {
       items:[
         { group:"Pitch Perfekt Collective", role:"Treatment note", title:"Gluco", sub:"PDF", url:"https://drive.google.com/file/d/1aL1fy3lYdO_T-_KZHGXpvRKU2gIbH2lz/view", thumb:"images/thumb-gluco.jpg", cta:"Read" },
         { group:"Pitch Perfekt Collective", role:"Treatment note", title:"Godrej HIT", sub:"PDF", url:"https://drive.google.com/file/d/15UpWttMHwGk54I138yUL0n6_lFtQwvOj/view", thumb:"images/thumb-godrej-hit.jpg", cta:"Read" },
-        { group:"Snowball Studios", role:"Treatment note", title:"Utkala", sub:"PDF", url:"https://drive.google.com/file/d/1Tu_Juvb-mQD_QdBsm1CM6-GRv8J5IxZR/view", thumb:"images/thumb-utkala.jpg", cta:"Read" }
+        { group:"Snowball Studios", role:"Treatment note", title:"Utkala", sub:"PDF", url:"https://drive.google.com/file/d/1Tu_Juvb-mQD_QdBsm1CM6-GRv8J5IxZR/view", thumb:"images/thumb-utkala.jpg", cta:"Read", logo:false }
       ]},
 
     { id:"cinematography", title:"Cinematography", color:"#FF8A1F",
@@ -1201,7 +1201,7 @@ function card(item){
   /* the label: a strip of paper stuck over the bottom edge */
   const tag = el("span", "tag cut"), strip = el("i");
   strip.appendChild(el("span", "ttl", item.title));
-  const hl = item.group && (SITE.houseLogos || {})[item.group];
+  const hl = item.logo !== false && item.group && (SITE.houseLogos || {})[item.group];   /* logo:false on an item keeps the house as words */
   if (hl){ const h = el("span", "house"), im = new Image(); c.classList.add("hh"); im.alt = item.group; im.decoding = "async"; im.src = pic(hl); h.appendChild(im); h.title = item.group; shot.appendChild(h); }
   const meta = [hl ? "" : item.group, item.sub].filter(Boolean).join("\u2002\u00b7\u2002");
   if (meta) strip.appendChild(el("span", "sub", meta));
